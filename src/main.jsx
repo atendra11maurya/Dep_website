@@ -84,6 +84,7 @@ function Dialog({ name, customData, onClose }) {
 function App() {
   const [activeDialog, setActiveDialog] = useState(null)
   const [customDialogData, setCustomDialogData] = useState(null)
+  const [isMenuOpen, setIsMenuOpen] = useState(false)
 
   const getInitialView = () => {
     if (window.location.hash === '#team') return 'team'
@@ -105,6 +106,7 @@ function App() {
       } else {
         setView('home')
       }
+      setIsMenuOpen(false)
     }
     window.addEventListener('hashchange', handleHashChange)
     return () => window.removeEventListener('hashchange', handleHashChange)
@@ -114,11 +116,13 @@ function App() {
     setView(newView)
     window.location.hash = hash
     window.scrollTo({ top: 0, behavior: 'smooth' })
+    setIsMenuOpen(false)
   }
 
   const openDialog = (name, customData = null) => {
     setCustomDialogData(customData)
     setActiveDialog(name)
+    setIsMenuOpen(false)
   }
 
   return (
@@ -129,6 +133,22 @@ function App() {
           <span className="brand-text">alg<span className="brand-accent">o</span>verse</span>
         </a>
         <div className="nav-links">
+          <button className={`pill ${view === 'home' ? 'primary' : 'glass'}`} onClick={() => navigateTo('home', '')}>Home</button>
+          <button className={`pill ${view === 'events' || view === 'speaker' ? 'primary' : 'glass'}`} onClick={() => navigateTo('events', 'events')}>Events</button>
+          <button className={`pill ${view === 'team' ? 'primary' : 'glass'}`} onClick={() => navigateTo('team', 'team')}>Team</button>
+          <button className="pill primary cta focus:outline-none focus:ring-2 focus:ring-emerald-500" onClick={() => openDialog('join')}>Join the loop ↗</button>
+        </div>
+        <button
+          className="hamburger-btn"
+          onClick={() => setIsMenuOpen(!isMenuOpen)}
+          aria-expanded={isMenuOpen}
+          aria-label="Toggle navigation menu"
+        >
+          <span className={`hamburger-bar ${isMenuOpen ? 'open' : ''}`}></span>
+          <span className={`hamburger-bar ${isMenuOpen ? 'open' : ''}`}></span>
+          <span className={`hamburger-bar ${isMenuOpen ? 'open' : ''}`}></span>
+        </button>
+        <div className={`nav-menu-drawer glass ${isMenuOpen ? 'open' : ''}`}>
           <button className={`pill ${view === 'home' ? 'primary' : 'glass'}`} onClick={() => navigateTo('home', '')}>Home</button>
           <button className={`pill ${view === 'events' || view === 'speaker' ? 'primary' : 'glass'}`} onClick={() => navigateTo('events', 'events')}>Events</button>
           <button className={`pill ${view === 'team' ? 'primary' : 'glass'}`} onClick={() => navigateTo('team', 'team')}>Team</button>
